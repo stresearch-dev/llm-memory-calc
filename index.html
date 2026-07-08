@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM Memory Calculator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8f9fa;
+    color: #1e293b;
+    min-height: 100vh;
+    padding: 2.5rem 1rem 4rem;
+  }
+
+  .container { max-width: 760px; margin: 0 auto; }
+
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 0.5rem;
+  }
+  .subtitle {
+    color: #64748b;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 0.4rem;
+  }
+  .privacy-note {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-bottom: 2.5rem;
+  }
+
+  section {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  section h2 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 0.4rem;
+  }
+  section .section-desc {
+    font-size: 0.875rem;
+    color: #64748b;
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
+  }
+
+  .input-row {
+    display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;
+    margin-bottom: 1rem;
+  }
+  .input-group { display: flex; flex-direction: column; gap: 0.3rem; flex: 1; min-width: 160px; }
+  .input-group label {
+    font-size: 0.7rem; font-weight: 600; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  input[type="number"], select {
+    padding: 0.55rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    background: #fff;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  input[type="number"]:focus, select:focus { border-color: #6366f1; }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+  .preset-btn {
+    padding: 0.3rem 0.75rem; font-size: 0.8rem; border: 1px solid #cbd5e1;
+    border-radius: 20px; background: #fff; color: #475569; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .preset-btn:hover { border-color: #6366f1; color: #6366f1; background: #f5f3ff; }
+
+  .calc-btn {
+    padding: 0.65rem 1.5rem; background: #1e293b; color: #fff;
+    border: none; border-radius: 7px; font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .calc-btn:hover { background: #334155; }
+
+  /* Results table */
+  .results-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; margin-top: 1rem; }
+  .results-table th {
+    text-align: left; padding: 0.5rem 0.75rem;
+    font-size: 0.7rem; font-weight: 600; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .results-table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid #f1f5f9; color: #334155; }
+  .results-table tr:last-child td { border-bottom: none; }
+  .results-table tr.highlight td { background: #f0fdf4; color: #166534; font-weight: 600; }
+  .results-table tr.warn td { color: #b45309; }
+  .results-table tr.danger td { color: #dc2626; }
+
+  .fit-badge {
+    display: inline-block; padding: 0.15rem 0.55rem; border-radius: 12px;
+    font-size: 0.75rem; font-weight: 600;
+  }
+  .fit-yes { background: #dcfce7; color: #166534; }
+  .fit-no  { background: #fee2e2; color: #991b1b; }
+  .fit-tight { background: #fef9c3; color: #854d0e; }
+
+  .output-label {
+    font-size: 0.7rem; font-weight: 600; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 0.5rem; margin-top: 1.25rem;
+  }
+  .output-box {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;
+    padding: 0.75rem 1rem; font-family: 'Courier New', monospace; font-size: 0.82rem;
+    color: #1e293b; line-height: 1.6; position: relative;
+  }
+  .copy-btn {
+    position: absolute; top: 0.5rem; right: 0.5rem;
+    padding: 0.2rem 0.6rem; font-size: 0.72rem; border: 1px solid #cbd5e1;
+    border-radius: 4px; background: #fff; color: #64748b; cursor: pointer;
+  }
+  .copy-btn:hover { background: #f1f5f9; }
+
+  #results-section { display: none; }
+
+  footer {
+    margin-top: 2.5rem;
+    font-size: 0.78rem;
+    color: #94a3b8;
+    line-height: 1.7;
+    text-align: center;
+  }
+  footer a { color: #64748b; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>LLM Memory Calculator</h1>
+  <p class="subtitle">
+    How much VRAM does a model need? Estimate memory requirements at every
+    quantization level — FP32 down to 1.58-bit — and check hardware fit instantly.
+  </p>
+  <p class="privacy-note">Runs entirely in your browser. Nothing is sent anywhere.</p>
+
+  <section>
+    <h2>Model parameters</h2>
+    <p class="section-desc">
+      Enter model size or select a known architecture. Overhead adds ~10–20% to the raw
+      weight footprint for KV cache, activations, and framework buffers.
+    </p>
+
+    <p style="font-size:0.8rem;color:#94a3b8;margin-bottom:0.6rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Quick select</p>
+    <div class="presets">
+      <button class="preset-btn" onclick="setModel(1.5)">1.5B</button>
+      <button class="preset-btn" onclick="setModel(3)">3B</button>
+      <button class="preset-btn" onclick="setModel(7)">7B</button>
+      <button class="preset-btn" onclick="setModel(8)">8B</button>
+      <button class="preset-btn" onclick="setModel(13)">13B</button>
+      <button class="preset-btn" onclick="setModel(32)">32B</button>
+      <button class="preset-btn" onclick="setModel(70)">70B</button>
+      <button class="preset-btn" onclick="setModel(72)">72B</button>
+      <button class="preset-btn" onclick="setModel(405)">405B</button>
+    </div>
+
+    <div class="input-row">
+      <div class="input-group">
+        <label>Model size (billion parameters)</label>
+        <input type="number" id="model_size" value="7" min="0.1" step="0.1">
+      </div>
+      <div class="input-group">
+        <label>Overhead factor</label>
+        <select id="overhead">
+          <option value="1.0">None (weights only)</option>
+          <option value="1.1" selected>+10% (inference, batch=1)</option>
+          <option value="1.2">+20% (typical production)</option>
+          <option value="1.25">+25% (fine-tuning / training)</option>
+        </select>
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calculate()">Calculate →</button>
+  </section>
+
+  <section id="results-section">
+    <h2>Memory by quantization</h2>
+    <p class="section-desc" id="results-desc"></p>
+
+    <table class="results-table">
+      <thead>
+        <tr>
+          <th>Format</th>
+          <th>Bits/param</th>
+          <th>Raw (GB)</th>
+          <th>With overhead</th>
+          <th>Hardware fit</th>
+        </tr>
+      </thead>
+      <tbody id="quant-rows"></tbody>
+    </table>
+
+    <div class="output-label">Paper-ready description</div>
+    <div class="output-box" id="paper-output">
+      <button class="copy-btn" onclick="copyText('paper-output')">Copy</button>
+      <span id="paper-text"></span>
+    </div>
+
+    <div class="output-label" style="margin-top:1rem;">Hardware reference</div>
+    <table class="results-table" style="margin-top:0;">
+      <thead>
+        <tr><th>GPU / Setup</th><th>VRAM</th><th>Recommended max load</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>RTX 3060</td><td>12 GB</td><td>~10 GB</td></tr>
+        <tr><td>RTX 4090</td><td>24 GB</td><td>~20 GB</td></tr>
+        <tr><td>Kaggle T4 ×1</td><td>16 GB</td><td>~13 GB</td></tr>
+        <tr><td>Kaggle T4 ×2</td><td>32 GB</td><td>~26 GB</td></tr>
+        <tr><td>A100 40 GB</td><td>40 GB</td><td>~34 GB</td></tr>
+        <tr><td>A100 80 GB</td><td>80 GB</td><td>~68 GB</td></tr>
+        <tr><td>CPU only (RAM)</td><td>varies</td><td>depends on system RAM</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</div>
+
+<footer>
+  Formula: memory (GB) = params × bytes_per_param / 1e9 × overhead.
+  Bytes per format: FP32=4, BF16/FP16=2, INT8=1, INT4=0.5, GGUF Q2=0.25, 1.58-bit≈0.2.
+  Single-file, dependency-free. MIT licensed. ·
+  <a href="https://stresearch-dev.github.io" target="_blank">stresearch-dev.github.io</a> ·
+  <a href="https://stresearch-dev.github.io/#contact" target="_blank">Contact</a>
+</footer>
+
+<script>
+const FORMATS = [
+  { name: 'FP32',       bits: 32,   bpp: 4.0,   label: 'FP32 (full precision)',      note: 'Training only; rarely deployed' },
+  { name: 'BF16/FP16',  bits: 16,   bpp: 2.0,   label: 'BF16 / FP16 (half)',         note: 'Standard inference baseline' },
+  { name: 'INT8',       bits: 8,    bpp: 1.0,   label: 'INT8 (8-bit quant)',          note: 'Minimal quality loss on most models' },
+  { name: 'INT4',       bits: 4,    bpp: 0.5,   label: 'INT4 / GGUF Q4 (4-bit)',     note: 'Current sweet spot for local inference' },
+  { name: 'Q2 / GGUF',  bits: 2,    bpp: 0.25,  label: 'GGUF Q2 (2-bit)',            note: 'Noticeable quality drop; use only if constrained' },
+  { name: '1.58-bit',   bits: 1.58, bpp: 0.198, label: '1.58-bit (BitNet b1.58)',    note: 'Requires native BitNet architecture' },
+];
+
+const HARDWARE = [8, 12, 16, 24, 32, 40, 48, 80];
+
+function setModel(b) {
+  document.getElementById('model_size').value = b;
+  calculate();
+}
+
+function calculate() {
+  const b = parseFloat(document.getElementById('model_size').value);
+  const ov = parseFloat(document.getElementById('overhead').value);
+  if (!b || b <= 0) return;
+
+  const tbody = document.getElementById('quant-rows');
+  tbody.innerHTML = '';
+
+  const rows = FORMATS.map(f => {
+    const raw = b * f.bpp;
+    const total = raw * ov;
+    return { ...f, raw, total };
+  });
+
+  // best fit = INT4 by default; highlight the first that fits in 16GB (Kaggle T4)
+  rows.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    const fit = hardwareFit(r.total);
+    if (i === 3) tr.className = 'highlight'; // INT4 row highlight
+    tr.innerHTML = `
+      <td><strong>${r.label}</strong><br><span style="font-size:0.75rem;color:#94a3b8">${r.note}</span></td>
+      <td>${r.bits}</td>
+      <td>${r.raw.toFixed(1)} GB</td>
+      <td>${r.total.toFixed(1)} GB</td>
+      <td>${fit}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Paper output
+  const int4 = rows[3];
+  const fp16 = rows[1];
+  const paperText = `We use the ${b}B parameter model in INT4 quantization (${int4.total.toFixed(1)} GB with inference overhead), which fits within a ${smallestFitting(int4.total)}-GB GPU. For reference, FP16 would require approximately ${fp16.total.toFixed(1)} GB.`;
+  document.getElementById('paper-text').textContent = paperText;
+  document.getElementById('results-desc').textContent =
+    `${b}B parameters · overhead ×${ov} · INT4 requires ${rows[3].total.toFixed(1)} GB (highlighted)`;
+  document.getElementById('results-section').style.display = 'block';
+  document.getElementById('results-section').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function hardwareFit(gb) {
+  if (gb <= 12)  return '<span class="fit-badge fit-yes">Fits RTX 3060 (12 GB)</span>';
+  if (gb <= 16)  return '<span class="fit-badge fit-yes">Fits T4 16 GB</span>';
+  if (gb <= 24)  return '<span class="fit-badge fit-yes">Fits RTX 4090 (24 GB)</span>';
+  if (gb <= 32)  return '<span class="fit-badge fit-tight">T4 ×2 (32 GB, tight)</span>';
+  if (gb <= 40)  return '<span class="fit-badge fit-tight">A100 40 GB</span>';
+  if (gb <= 80)  return '<span class="fit-badge fit-tight">A100 80 GB</span>';
+  return '<span class="fit-badge fit-no">Multi-GPU / CPU offload</span>';
+}
+
+function smallestFitting(gb) {
+  if (gb <= 12) return '12';
+  if (gb <= 16) return '16';
+  if (gb <= 24) return '24';
+  if (gb <= 32) return '32';
+  if (gb <= 40) return '40';
+  return '80+';
+}
+
+function copyText(id) {
+  const text = document.getElementById(id).querySelector('span') ?
+    document.getElementById(id).querySelector('span').textContent :
+    document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text.trim()).then(() => {
+    const btn = document.querySelector(`#${id} .copy-btn`);
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+}
+</script>
+</body>
+</html>
