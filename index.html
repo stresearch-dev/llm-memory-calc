@@ -238,11 +238,12 @@
 </div>
 
 <footer>
-  Formula: memory (GB) = params × bytes_per_param / 1e9 × overhead.
-  Bytes per format: FP32=4, BF16/FP16=2, INT8=1, INT4=0.5, GGUF Q2=0.25, 1.58-bit≈0.2.
-  Single-file, dependency-free. MIT licensed. ·
-  <a href="https://stresearch-dev.github.io" target="_blank">stresearch-dev.github.io</a> ·
-  <a href="https://stresearch-dev.github.io/#contact" target="_blank">Contact</a>
+  Formulas: Wilson (1927) score interval &middot; Newcombe (1998) method 10 &middot; McNemar (1947).
+  Verified against reference values: <code>19/20 &rarr; [0.764, 0.991]</code>, <code>b=22, c=2 &rarr; &chi;&sup2;=16.67, p&lt;.0001</code>.
+  Single-file, dependency-free. MIT licensed.
+  &middot; Cite: Tibrewal, S. (2026). Eval Stats Toolkit. Zenodo. <a href="https://doi.org/10.5281/zenodo.21268412" target="_blank">doi:10.5281/zenodo.21268412</a>
+  &middot; <a href="https://stresearch-dev.github.io" target="_blank">stresearch-dev.github.io</a>
+  &middot; <a href="https://formspree.io/f/mdarrkqw" target="_blank">Contact</a>
 </footer>
 
 <script>
